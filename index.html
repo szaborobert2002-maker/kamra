@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<title>Kamra</title>
+<meta name="description" content="Mi van itthon, és mit kell venni">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c9251c">
+<meta name="apple-mobile-web-app-title" content="Kamra">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1210);--ink:light-dark(#26120e,#fbeeea);--soft:light-dark(#6d534d,#c9aea7);--line:light-dark(#ecdcd8,#43302c);--red:light-dark(#c9251c,#8f1a14);--panel:light-dark(#fdf1ee,#2a1b18);--sun:#ffc629}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+button{cursor:pointer;font-weight:500}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;padding-top:22px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px}
+h1{font-size:40px;line-height:1.05;font-weight:700}
+#info{margin:6px 0 16px}
+.top svg{width:190px;flex:none;display:block}
+form{display:grid;grid-template-columns:2fr 1.4fr 1fr auto;gap:10px;align-items:end;padding-bottom:18px}
+label{display:grid;gap:4px;font-size:14px}
+header input,header select{border-color:transparent;width:100%;color:var(--ink)}
+#add{background:var(--sun);color:#26120e;border:0;padding-inline:22px;font-weight:700}
+form.buy{grid-template-columns:1fr auto}
+nav{display:flex;gap:6px}
+nav button{border:0;border-radius:12px 12px 0 0;background:#0003;color:#fff;padding-inline:20px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+@media(max-width:640px){form{grid-template-columns:1fr 1fr}form:not(.buy) .n,form:not(.buy) #add{grid-column:1/-1}.top svg{width:118px}nav button{flex:1;padding-inline:8px}}
+</style>
+<style>body:not(.in) :is(header form,nav,main){display:none}body:not(.in) header{padding-bottom:18px}.in #login{display:none}
+#login{max-width:420px;padding-block:24px}#login form{grid-template-columns:1fr;gap:14px}#login input{width:100%}#l-err{color:light-dark(#b01810,#ff9d8f)}</style>
+<header><div class="wrap">
+<div class="top"><div><h1>Kamra</h1><p id="info">Betöltés…</p></div>
+<svg viewBox="0 0 190 84" aria-hidden="true"><g><rect x="8" y="26" width="42" height="52" rx="8" fill="#ffc629"/><path d="M36 26h6a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8h-6z" fill="#e0a300"/><rect x="11" y="15" width="36" height="12" rx="3" fill="#fff"/><rect x="14" y="42" width="24" height="18" rx="2" fill="#fff"/></g><g><rect x="62" y="10" width="34" height="68" rx="5" fill="#f3e4df"/><path d="M86 10h5a5 5 0 0 1 5 5v58a5 5 0 0 1-5 5h-5z" fill="#d5bcb5"/><path d="M62 34h34v22H62z" fill="#2c6e49"/></g><g><path d="M128 36c-16-8-26 4-23 20 3 17 13 24 23 21 10 3 20-4 23-21 3-16-7-28-23-20z" fill="#ff7a59"/><path d="M140 34c9 2 13 11 11 22-3 17-13 24-23 21 16-5 19-25 12-43z" fill="#e35a3a"/><path d="M128 38c0-9 4-14 10-17" stroke="#26120e" stroke-width="4" fill="none" stroke-linecap="round"/></g><g><path d="M164 34h16v44h-16z" fill="#8fd0c0"/><path d="M175 34h5v44h-5z" fill="#63ab9a"/><path d="M168 16h8l4 18h-16z" fill="#b9e5da"/><rect x="167" y="9" width="10" height="8" rx="2" fill="#26120e"/></g><rect y="78" width="190" height="6" rx="2" fill="#26120e"/></svg></div>
+<form id="form" autocomplete="off">
+<label class="n"><span id="nl">Mit vettél?</span><input id="name" placeholder="pl. tej, tojás, rizs" required maxlength="200" enterkeyhint="done"></label>
+<label class="h">Hova tetted?<select id="place"></select></label>
+<label class="h">Lejárat (nem kötelező)<input id="exp" type="date"></label>
+<button id="add">Hozzáadás</button></form>
+<nav role="tablist"><button id="t-home" role="tab" aria-selected="true">Itthon</button><button id="t-buy" role="tab" aria-selected="false">Bevásárlás</button></nav>
+</div></header>
+<style>
+main{padding-block:20px 100px}
+#msg{background:var(--sun);color:#26120e;border-radius:10px;padding:12px 14px;margin-bottom:16px}
+#q{width:100%;max-width:420px;margin-bottom:16px}
+#home{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+section{background:var(--panel);border-radius:14px;padding:12px 14px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2{font-size:18px;font-weight:700}
+.plus{width:44px;padding:0;font-size:22px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:6px 0}
+.nm{flex:1;text-align:start;background:none;border:0;padding:4px 2px;font-weight:500;overflow-wrap:anywhere}
+.nm small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.nm small.hot{color:light-dark(#b01810,#ff9d8f);font-weight:700}
+li button:not(.nm){font-size:14px;padding-inline:10px;flex:none}
+.low[aria-pressed=true]{background:var(--sun);color:#26120e;border-color:var(--sun)}
+.empty{color:var(--soft);padding:6px 0 4px;font-size:15px}
+#buy{max-width:640px}#buy li{padding:8px 0}
+.tick{width:44px;border:2px solid var(--red);background:var(--bg)}
+</style>
+<div id="login" class="wrap" hidden><form id="lf"><h2>Belépés</h2>
+<label>E-mail<input id="l-mail" type="email" autocomplete="username" required></label>
+<label>Jelszó<input id="l-pass" type="password" autocomplete="current-password" required></label>
+<button class="ok" id="l-go">Belépek</button><p id="l-err" role="alert"></p></form></div>
+<main class="wrap"><p id="msg" role="alert" hidden></p>
+<input id="q" type="search" placeholder="Keresés az otthoni ételek közt" aria-label="Keresés" hidden>
+<div id="home"></div><section id="buy" hidden></section>
+<style>#bk{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#bk p{flex:1 1 260px;color:var(--soft);font-size:14px}</style>
+<div id="bk"><p>A listát csak te látod, belépés után. Időnként ments róla másolatot a gépedre.</p><button id="b-out">Másolat mentése</button><button id="b-in">Másolat betöltése</button><button id="l-out">Kilépés</button><input id="b-file" type="file" accept=".json" hidden></div></main>
+<style>
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:20px}
+dialog::backdrop{background:#0009}dialog form{display:grid;grid-template-columns:1fr;gap:14px;padding:0}dialog input,dialog select{width:100%}
+.row{display:flex;gap:8px}.row button{flex:1}.ok{background:var(--red);color:#fff;border:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+#toast button{background:none;border:0;color:inherit;text-decoration:underline}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="ef"><h2 id="dt">Szerkesztés</h2>
+<label>Név<input id="e-name" required maxlength="200"></label>
+<label>Hely<select id="e-place"></select></label>
+<label>Lejárat<input id="e-exp" type="date"></label>
+<div class="row"><button type="button" id="e-del">Törlés</button><button type="button" id="e-no">Mégse</button><button class="ok">Mentés</button></div></form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Visszavonás</button></div>
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script>
+// Kapcsolat a Supabase-adatbázissal (az "items" tábla).
+// A "category" oszlopban a 'lista' azt jelenti, hogy a tétel a bevásárlólistán van.
+{const K={kamra:'Konyha – szekrény',huto:'Nagyhűtő',fagyaszto:'Fagyasztó',teakonyha1:'Teakonyha 1. – szekrény',teakonyha2:'Teakonyha 2. – fiók',szoba207:'Szoba – 207'};
+const V=Object.fromEntries(Object.entries(K).map(([k,v])=>[v,k]));
+window.sb=supabase.createClient(KAMRA.url,KAMRA.kulcs);
+const T=()=>sb.from('items'),ok=({data,error})=>{if(error)throw error;return data};
+const get=async()=>{const out=[];for(let a=0;;a+=1000){const d=ok(await T().select('id,name,location,status,expires_on,category').order('id').range(a,a+999));out.push(...d);if(d.length<1000)break}
+ return{metadata:{},docs:out.map(x=>({id:x.id,data:()=>({name:x.name,place:K[x.location]||'',state:x.status==='elfogyott'?'nincs':x.status,exp:x.expires_on||'',list:x.category==='lista'})}))}};
+window.tarolo={get,doc:id=>({
+ set:async v=>ok(await T().upsert({id,name:v.name,location:V[v.place]||'egyeb',status:v.state==='nincs'?'elfogyott':v.state,expires_on:v.exp||null,category:v.list?'lista':null})),
+ delete:async()=>ok(await T().delete().eq('id',id))})}}
+</script>
+<script>{
+const HELYEK=['Konyha – szekrény','Nagyhűtő','Fagyasztó','Teakonyha 1. – szekrény','Teakonyha 2. – fiók','Szoba – 207'];
+const NAP=3; // ennyi nappal előre figyelmeztet
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const low=s=>s.toLocaleLowerCase('hu'),ls={get(k){try{return localStorage.getItem(k)}catch{}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let items=new Map(),col=null,ready=false,tab='home',pending=0,chain=Promise.resolve(),edit=null,back=[],tm;
+const opts=HELYEK.map(h=>`<option>${esc(h)}</option>`).join('');
+$('place').innerHTML=opts;$('e-place').innerHTML='<option value="">Nincs megadva</option>'+opts;
+if(HELYEK.includes(ls.get('kamra-hely')))$('place').value=ls.get('kamra-hely');
+const days=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return null;const[y,m,n]=d.split('-'),t=new Date();return Math.round((Date.UTC(y,m-1,n)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const when=n=>n<0?'lejárt':n===0?'ma jár le':n===1?'holnap jár le':n+' nap múlva jár le';
+const all=()=>[...items.values()].sort((a,b)=>(days(a.exp)??1e6)-(days(b.exp)??1e6)||a.name.localeCompare(b.name,'hu'));
+function msg(t){$('msg').textContent=t||'';$('msg').hidden=!t}
+function row(i){const n=days(i.exp);return `<li><button class="nm" data-a="edit" data-id="${esc(i.id)}">${esc(i.name)}${n===null?'':`<small class="${n<=NAP?'hot':''}">${when(n)}</small>`}</button><button class="low" data-a="low" data-id="${esc(i.id)}" aria-pressed="${i.state==='keves'}">Kevés</button><button data-a="out" data-id="${esc(i.id)}">Elfogyott</button></li>`}
+function draw(){
+ const f=document.activeElement?.dataset||{},L=all(),H=L.filter(i=>i.state!=='nincs'),B=L.filter(i=>i.list).sort((a,b)=>a.name.localeCompare(b.name,'hu')),q=low($('q').value.trim());
+ const soon=H.filter(i=>{const n=days(i.exp);return n!==null&&n<=NAP});
+ if(ready)$('info').textContent=soon.length?'Edd meg előbb: '+soon.slice(0,3).map(i=>i.name).join(', ')+(soon.length>3?` és még ${soon.length-3}`:''):H.length?H.length+' féle étel van itthon':'Írd be az elsőt, amit itthon találsz';
+ $('t-buy').textContent='Bevásárlás'+(B.length?` (${B.length})`:'');
+ $('home').hidden=tab!=='home';$('buy').hidden=tab!=='buy';$('q').hidden=tab!=='home'||H.length<8;
+ for(const t of['home','buy'])$('t-'+t).setAttribute('aria-selected',tab===t);
+ $('form').classList.toggle('buy',tab==='buy');document.querySelectorAll('.h').forEach(e=>e.hidden=tab==='buy');
+ $('nl').textContent=tab==='buy'?'Mit kell venni?':'Mi van itthon?';
+ const none=H.filter(i=>!HELYEK.includes(i.place)),s=$('q').hidden?'':q;
+ $('home').innerHTML=[...(none.length?['']:[]),...HELYEK].map(h=>{const r=(h?H.filter(i=>i.place===h):none).filter(i=>low(i.name).includes(s));if(s&&!r.length)return'';
+  return `<section><div class="head"><h2>${esc(h||'Hova tetted? Koppints a nevére')}</h2>${h?`<button class="plus" data-a="plus" data-id="${esc(h)}" aria-label="Új étel ide: ${esc(h)}">+</button>`:''}</div>${r.length?`<ul>${r.map(row).join('')}</ul>`:`<p class="empty">${ready?'Üres':'…'}</p>`}</section>`}).join('')||'<p class="empty">Nincs ilyen itthon.</p>';
+ $('buy').innerHTML='<h2>Venni kell</h2>'+(B.length?`<ul>${B.map(i=>`<li><button class="tick" data-a="got" data-id="${esc(i.id)}" aria-label="Megvettem: ${esc(i.name)}"></button><button class="nm" data-a="edit" data-id="${esc(i.id)}">${esc(i.name)}<small>${i.state==='keves'?'kevés van belőle':i.place?esc(i.place):''}</small></button><button data-a="skip" data-id="${esc(i.id)}">Nem kell</button></li>`).join('')}</ul>`:'<p class="empty">Üres a lista. Ami elfogy vagy kevés, magától ide kerül.</p>');
+ if(f.id)[...document.querySelectorAll('[data-a]')].find(e=>e.dataset.id===f.id&&e.dataset.a===f.a)?.focus();
+}
+function take(s){items=new Map(s.docs.map(d=>{const v=d.data();return[d.id,{name:String(v.name||''),place:v.place||'',state:v.state||'van',exp:v.exp||'',list:!!v.list,id:d.id}]}));draw()}
+// list = [[id, új érték vagy null]]
+function save(list,text){
+ if(!col||!ready){msg('Még nem töltődött be a lista. Várj egy pillanatot, és próbáld újra.');return false}
+ const prev=list.map(([id])=>[id,items.get(id)||null]);
+ for(const[id,v]of list){v?items.set(id,v):items.delete(id);pending++;
+  chain=chain.then(async()=>{if(v){const{id:_,...d}=v;await col.doc(id).set(d)}else await col.doc(id).delete();msg('')}).catch(()=>{msg('Ezt nem sikerült elmenteni. Nézd meg az internetet, és próbáld újra.')}).then(async()=>{if(--pending===0)try{const s=await col.get();if(!pending&&!s.metadata?.fromCache)take(s)}catch{}})}
+ draw();if(text){back=prev;$('tt').textContent=text;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}return true}
+$('undo').onclick=()=>{$('toast').hidden=true;save(back)};
+$('form').onsubmit=e=>{e.preventDefault();
+ const names=$('name').value.split(',').map(s=>s.trim()).filter(Boolean),buy=tab==='buy',out=new Map();if(!names.length)return;
+ for(const n of names){const old=[...items.values()].find(i=>low(i.name)===low(n)&&(buy||i.state==='nincs'));
+  const id=old?.id||crypto.randomUUID();
+  out.set(id,buy?{...(old||{name:n,place:'',exp:'',state:'nincs'}),id,list:true}:{id,name:n,place:$('place').value,exp:$('exp').value,state:'van',list:false})}
+ if(save([...out],names.length>1?names.length+' tétel felvéve':names[0]+' felvéve')){$('name').value=$('exp').value='';$('name').focus()}};
+$('place').onchange=()=>ls.set('kamra-hely',$('place').value);
+$('q').oninput=draw;
+$('t-home').onclick=()=>{tab='home';draw()};$('t-buy').onclick=()=>{tab='buy';draw()};
+document.querySelector('main').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id}=b.dataset;
+ if(a==='plus'){$('place').value=id;ls.set('kamra-hely',id);$('name').focus();return}
+ const i=items.get(id);if(!i)return;
+ if(a==='low'){const k=i.state!=='keves';save([[id,{...i,state:k?'keves':'van',list:k}]],k?i.name+' a bevásárlólistán':'')}
+ if(a==='out')save([[id,{...i,state:'nincs',list:true,exp:''}]],i.name+' elfogyott, felírtam a listára');
+ if(a==='got')save([[id,{...i,state:'van',list:false,exp:''}]],i.name+' megvéve, itthon van');
+ if(a==='skip')save([[id,i.state==='nincs'?null:{...i,list:false}]],i.name+' lekerült a listáról');
+ if(a==='edit'){edit=id;$('e-name').value=i.name;$('e-place').value=HELYEK.includes(i.place)?i.place:'';$('e-exp').value=i.exp;$('dlg').showModal()}};
+$('ef').onsubmit=e=>{e.preventDefault();const i=items.get(edit),n=$('e-name').value.trim();if(i&&n)save([[edit,{...i,name:n,place:$('e-place').value,exp:$('e-exp').value}]]);$('dlg').close()};
+$('e-no').onclick=()=>$('dlg').close();
+$('e-del').onclick=()=>{const i=items.get(edit);$('dlg').close();if(i)save([[edit,null]],i.name+' törölve')};
+$('b-out').onclick=()=>{const a=document.createElement('a'),t=new Date(),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries([...items].map(([k,{id,...v}])=>[k,v])),null,1)],{type:'application/json'}));a.download=`kamra-masolat-${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('b-in').onclick=()=>$('b-file').click();
+$('b-file').onchange=async()=>{const f=$('b-file').files[0];$('b-file').value='';if(!f)return;try{
+ const o=JSON.parse(await f.text()),ok=Object.entries(o).filter(([,v])=>v&&typeof v.name==='string'&&['van','keves','nincs'].includes(v.state));
+ if(Array.isArray(o)||!ok.length)throw 0;save(ok.map(([k,v])=>{const id=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(k)?k:crypto.randomUUID();return[id,{id,name:v.name,place:String(v.place||''),state:v.state,exp:String(v.exp||''),list:!!v.list}]}),ok.length+' tétel betöltve')}catch{msg('Ez nem Kamra-másolat. A kamra-masolat kezdetű fájlt válaszd ki.')}};
+draw();
+async function load(){ // friss adatok lekérése, ha épp nincs mentés folyamatban
+ if(!col||pending)return;
+ try{const t=await tarolo.get();if(!col||pending)return;if(!ready){ready=true}msg('');take(t)}
+ catch(e){msg(navigator.onLine?'Nem érem el az adatbázist. Ha napokig nem használtad, a supabase.com oldalon nyomd meg a projektednél a Resume vagy Restore gombot.':'Nincs internet. Amint lesz, frissül a lista.')}}
+function show(user){const inn=!!user;document.body.classList.toggle('in',inn);$('login').hidden=inn;
+ if(inn){if(!col){col=tarolo;$('info').textContent='Betöltés…';load()}}else{col=null;ready=false;items=new Map();$('toast').hidden=true;$('info').textContent='Mi van itthon, és mit kell venni';draw()}}
+sb.auth.onAuthStateChange((_,s)=>setTimeout(()=>show(s?.user)));
+$('lf').onsubmit=async e=>{e.preventDefault();$('l-err').textContent='';$('l-go').disabled=true;
+ try{const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});
+  if(error)$('l-err').textContent=error.code==='invalid_credentials'?'Nem jó az e-mail vagy a jelszó.':'Nem sikerült belépni. Nézd meg az internetet, és azt, hogy fut-e a projekted a supabase.com oldalon.';else $('l-pass').value=''}
+ catch{$('l-err').textContent='Nem sikerült belépni. Próbáld újra.'}
+ $('l-go').disabled=false};
+$('l-out').onclick=()=>sb.auth.signOut({scope:'local'});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();load()}});
+setInterval(()=>{if(!document.hidden)load()},30000); // félpercenként átveszi, amit a másik eszközön írtál
+}</script>
+</body></html>

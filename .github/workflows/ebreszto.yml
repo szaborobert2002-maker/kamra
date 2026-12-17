@@ -1,0 +1,30 @@
+# Naponta megszólítja a Supabase-t, hogy az ingyenes adatbázis ne aludjon el.
+# Havonta egyszer ír egy apró fájlt, hogy a GitHub ne kapcsolja ki ezt az automatikát.
+name: Ébresztő
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ebreszto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ébresztés
+        run: |
+          URL=$(grep -oP "url:\s*'\K[^']+" config.js)
+          KEY=$(grep -oP "kulcs:\s*'\K[^']+" config.js)
+          # Belépés nélkül az adatbázis elutasítja a kérést (401), ez így jó: a lényeg, hogy válaszol.
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 10 "$URL/rest/v1/items?select=id&limit=1" -H "apikey: $KEY")
+          echo "Válasz: $CODE"
+          case "$CODE" in 200|401|403) ;; *) echo "Az adatbázis nem válaszol."; exit 1;; esac
+      - name: Havi életjel
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then
+            date -u +%F > utolso-eletjel.txt
+            git config user.name "kamra-bot"
+            git config user.email "kamra-bot@users.noreply.github.com"
+            git add utolso-eletjel.txt && git commit -m "Havi életjel" && git push
+          fi
