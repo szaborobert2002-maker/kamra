@@ -5,7 +5,7 @@ Mi van itthon, és mit kell venni. Telefonon a böngésző „Hozzáadás a kezd
 | Fájl | Mit csinál |
 |---|---|
 | `index.html` | Maga az app. A tárolóhelyek a `HELYEK` sorban és a `K={kamra:…}` sorban vannak, mindkettőt együtt kell átírni |
-| `receptek.js` | A receptek a „Mit főzzek?” fülhöz. A fájl tetején le van írva, hogyan kell újat hozzáadni |
+| `receptek.js` | A receptek a „Mit főzzek?” és a „Receptek” fülhöz. A fájl tetején le van írva, hogyan kell újat hozzáadni |
 | `config.js` | A Supabase-projekt címe és nyilvános kulcsa |
 | `supabase.js` | A Supabase saját programkönyvtára, ehhez nem kell nyúlni |
 | `icons/`, `manifest.webmanifest` | Kezdőképernyős ikon és név |

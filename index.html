@@ -34,7 +34,7 @@ form.buy{grid-template-columns:1fr auto}
 nav{display:flex;gap:6px}
 nav button{border:0;border-radius:12px 12px 0 0;background:#0003;color:#fff;padding-inline:20px}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
-@media(max-width:640px){form{grid-template-columns:1fr 1fr}form:not(.buy) .n,form:not(.buy) #add{grid-column:1/-1}.top svg{width:118px}nav button{flex:auto;padding-inline:8px}}
+@media(max-width:640px){form{grid-template-columns:1fr 1fr}form:not(.buy) .n,form:not(.buy) #add{grid-column:1/-1}.top svg{width:118px}nav{gap:4px}nav button{flex:auto;padding-inline:5px;font-size:14px;white-space:nowrap}}
 </style>
 <style>body:not(.in) :is(header form,nav,main){display:none}body:not(.in) header{padding-bottom:18px}.in #login{display:none}
 #login{max-width:420px;padding-block:24px}#login form{grid-template-columns:1fr;gap:14px}#login input{width:100%}#l-err{color:light-dark(#b01810,#ff9d8f)}</style>
@@ -46,12 +46,12 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 <label class="h">Hova tetted?<select id="place"></select></label>
 <label class="h">Lejárat (nem kötelező)<input id="exp" type="date"></label>
 <button id="add">Hozzáadás</button></form>
-<nav role="tablist"><button id="t-home" role="tab" aria-selected="true">Itthon</button><button id="t-buy" role="tab" aria-selected="false">Bevásárlás</button><button id="t-cook" role="tab" aria-selected="false">Mit főzzek?</button></nav>
+<nav role="tablist"><button id="t-home" role="tab" aria-selected="true">Itthon</button><button id="t-buy" role="tab" aria-selected="false">Bevásárlás</button><button id="t-cook" role="tab" aria-selected="false">Mit főzzek?</button><button id="t-rec" role="tab" aria-selected="false">Receptek</button></nav>
 </div></header>
 <style>
 main{padding-block:20px 100px}
 #msg{background:var(--sun);color:#26120e;border-radius:10px;padding:12px 14px;margin-bottom:16px}
-#q{width:100%;max-width:420px;margin-bottom:16px}
+#q,#rq{width:100%;max-width:420px;margin-bottom:16px}
 #home{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
 section{background:var(--panel);border-radius:14px;padding:12px 14px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -80,6 +80,7 @@ li button:not(.nm){font-size:14px;padding-inline:10px;flex:none}
 .rh{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:start;background:none;border:0;padding:10px 0 6px;font-size:18px}.rh span:last-child{flex:none;font-size:15px}
 .rc p{font-size:15px}.pre{background:var(--sun);color:#26120e;border-radius:8px;padding:6px 10px;margin-bottom:8px}.soft{color:var(--soft)}
 .need{margin-top:10px}.rc h3{font-size:15px;margin:14px 0 4px}.rc li{justify-content:space-between;font-size:15px}.rc li span:last-child{color:var(--soft);text-align:end}.rc ol{margin:0;padding-left:22px;font-size:15px}.rc ol li{display:list-item;border:0;padding:4px 0}</style>
+<input id="rq" type="search" placeholder="Keresés név vagy hozzávaló szerint" aria-label="Keresés a receptek közt" hidden>
 <div id="cook" hidden></div>
 <style>#bk{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#bk p{flex:1 1 260px;color:var(--soft);font-size:14px}</style>
 <div id="bk"><p>A listát csak te látod, belépés után. Időnként ments róla másolatot a gépedre.</p><button id="b-out">Másolat mentése</button><button id="b-in">Másolat betöltése</button><button id="l-out">Kilépés</button><input id="b-file" type="file" accept=".json" hidden></div></main>
@@ -131,15 +132,15 @@ function draw(){
  const soon=H.filter(i=>{const n=days(i.exp);return n!==null&&n<=NAP});
  if(ready)$('info').textContent=soon.length?'Edd meg előbb: '+soon.slice(0,3).map(i=>i.name).join(', ')+(soon.length>3?` és még ${soon.length-3}`:''):H.length?H.length+' féle étel van itthon':'Írd be az elsőt, amit itthon találsz';
  $('t-buy').textContent='Bevásárlás'+(B.length?` (${B.length})`:'');
- $('home').hidden=tab!=='home';$('buy').hidden=tab!=='buy';$('cook').hidden=tab!=='cook';$('form').hidden=tab==='cook';$('q').hidden=tab!=='home'||H.length<8;
- for(const t of['home','buy','cook'])$('t-'+t).setAttribute('aria-selected',tab===t);
+ $('home').hidden=tab!=='home';$('buy').hidden=tab!=='buy';const rec=tab==='cook'||tab==='rec';$('cook').hidden=!rec;$('form').hidden=rec;$('rq').hidden=tab!=='rec'||RC.length<6;$('q').hidden=tab!=='home'||H.length<8;
+ for(const t of['home','buy','cook','rec'])$('t-'+t).setAttribute('aria-selected',tab===t);
  $('form').classList.toggle('buy',tab==='buy');document.querySelectorAll('.h').forEach(e=>e.hidden=tab==='buy');
  $('nl').textContent=tab==='buy'?'Mit kell venni?':'Mi van itthon?';
  const none=H.filter(i=>!HELYEK.includes(i.place)),s=$('q').hidden?'':q;
  $('home').innerHTML=[...(none.length?['']:[]),...HELYEK].map(h=>{const r=(h?H.filter(i=>i.place===h):none).filter(i=>low(i.name).includes(s));if(s&&!r.length)return'';
   return `<section><div class="head"><h2>${esc(h||'Hova tetted? Koppints a nevére')}</h2>${h?`<button class="plus" data-a="plus" data-id="${esc(h)}" aria-label="Új étel ide: ${esc(h)}">+</button>`:''}</div>${r.length?`<ul>${r.map(row).join('')}</ul>`:`<p class="empty">${ready?'Üres':'…'}</p>`}</section>`}).join('')||'<p class="empty">Nincs ilyen itthon.</p>';
  $('buy').innerHTML='<h2>Venni kell</h2>'+(B.length?`<ul>${B.map(i=>`<li><button class="tick" data-a="got" data-id="${esc(i.id)}" aria-label="Megvettem: ${esc(i.name)}"></button><button class="nm" data-a="edit" data-id="${esc(i.id)}">${esc(i.name)}<small>${i.state==='keves'?'kevés van belőle':i.place?esc(i.place):''}</small></button><button data-a="skip" data-id="${esc(i.id)}">Nem kell</button></li>`).join('')}</ul>`:'<p class="empty">Üres a lista. Ami elfogy vagy kevés, magától ide kerül.</p>');
- $('cook').innerHTML=tab==='cook'?fozz():'';
+ $('cook').innerHTML=tab==='cook'?fozz():tab==='rec'?mind():'';
  if(f.id)[...document.querySelectorAll('[data-a]')].find(e=>e.dataset.id===f.id&&e.dataset.a===f.a)?.focus();
 }
 // Mit főzzek? A receptek a receptek.js fájlban vannak.
@@ -158,6 +159,10 @@ ${o?`<h3>Hozzávalók, ${r.adag} adag</h3><ul>${r.kell.map(h=>sor(h)).join('')}$
 function fozz(){if(!ready)return'<p class="empty">…</p>';const R=RC.map((r,n)=>({r,n,h:hiany(r).length})).sort((a,b)=>a.h-b.h||ossz(a.r)-ossz(b.r));
  const cs=(c,f)=>{const x=R.filter(f);return x.length?`<div><h2>${c}</h2>${x.map(({r,n})=>recept(r,n)).join('')}</div>`:''};
  return(R.some(x=>!x.h)?'':'<p class="empty">Most egyik recepthez sincs meg minden.</p>')+cs('Ezt most meg tudod csinálni',x=>!x.h)+cs('Csak egy-két dolog hiányzik',x=>x.h>0&&x.h<3)+cs('Ehhez többet kell venni',x=>x.h>2)}
+// Receptek fül: az összes recept ábécésorrendben
+function mind(){if(!ready)return'<p class="empty">…</p>';const q=low($('rq').value.trim());
+ const R=RC.map((r,n)=>({r,n})).filter(({r})=>!q||[r.nev,...[...r.kell,...(r.jo||[])].map(h=>h[0])].some(x=>low(x).includes(q))).sort((a,b)=>a.r.nev.localeCompare(b.r.nev,'hu'));
+ return`<div><h2>Összes recept (${RC.length})</h2>${R.map(({r,n})=>recept(r,n)).join('')||'<p class="empty">Nincs ilyen recept.</p>'}</div>`}
 function take(s){items=new Map(s.docs.map(d=>{const v=d.data();return[d.id,{name:String(v.name||''),place:v.place||'',state:v.state||'van',exp:v.exp||'',list:!!v.list,id:d.id}]}));draw()}
 // list = [[id, új érték vagy null]]
 function save(list,text){
@@ -175,7 +180,7 @@ $('form').onsubmit=e=>{e.preventDefault();
  if(save([...out],names.length>1?names.length+' tétel felvéve':names[0]+' felvéve')){$('name').value=$('exp').value='';$('name').focus()}};
 $('place').onchange=()=>ls.set('kamra-hely',$('place').value);
 $('q').oninput=draw;
-$('t-home').onclick=()=>{tab='home';draw()};$('t-buy').onclick=()=>{tab='buy';draw()};$('t-cook').onclick=()=>{tab='cook';draw()};
+$('t-home').onclick=()=>{tab='home';draw()};$('t-buy').onclick=()=>{tab='buy';draw()};$('t-cook').onclick=()=>{tab='cook';draw()};$('t-rec').onclick=()=>{tab='rec';draw()};$('rq').oninput=draw;
 document.querySelector('main').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id}=b.dataset;
  if(a==='plus'){$('place').value=id;ls.set('kamra-hely',id);$('name').focus();return}
  if(a==='open'||a==='need'){const n=+id.slice(1);if(a==='open'){nyit.has(n)?nyit.delete(n):nyit.add(n);draw();return}
