@@ -30,11 +30,10 @@ form{display:grid;grid-template-columns:2fr 1.4fr 1fr auto;gap:10px;align-items:
 label{display:grid;gap:4px;font-size:14px}
 header input,header select{border-color:transparent;width:100%;color:var(--ink)}
 #add{background:var(--sun);color:#26120e;border:0;padding-inline:22px;font-weight:700}
-form.buy{grid-template-columns:1fr auto}
 nav{display:flex;gap:6px}
 nav button{border:0;border-radius:12px 12px 0 0;background:#0003;color:#fff;padding-inline:20px}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
-@media(max-width:640px){form{grid-template-columns:1fr 1fr}form:not(.buy) .n,form:not(.buy) #add{grid-column:1/-1}.top svg{width:118px}nav{gap:4px}nav button{flex:auto;padding-inline:5px;font-size:14px;white-space:nowrap}}
+@media(max-width:640px){form{grid-template-columns:1fr 1fr}form .n,form #add{grid-column:1/-1}.top svg{width:118px}nav{gap:4px}nav button{flex:auto;padding-inline:5px;font-size:14px;white-space:nowrap}}
 </style>
 <style>body:not(.in) :is(header form,nav,main){display:none}body:not(.in) header{padding-bottom:18px}.in #login{display:none}
 #login{max-width:420px;padding-block:24px}#login form{grid-template-columns:1fr;gap:14px}#login input{width:100%}#l-err{color:light-dark(#b01810,#ff9d8f)}</style>
@@ -42,7 +41,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 <div class="top"><div><h1>Kamra</h1><p id="info">Betöltés…</p></div>
 <svg viewBox="0 0 190 84" aria-hidden="true"><g><rect x="8" y="26" width="42" height="52" rx="8" fill="#ffc629"/><path d="M36 26h6a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8h-6z" fill="#e0a300"/><rect x="11" y="15" width="36" height="12" rx="3" fill="#fff"/><rect x="14" y="42" width="24" height="18" rx="2" fill="#fff"/></g><g><rect x="62" y="10" width="34" height="68" rx="5" fill="#f3e4df"/><path d="M86 10h5a5 5 0 0 1 5 5v58a5 5 0 0 1-5 5h-5z" fill="#d5bcb5"/><path d="M62 34h34v22H62z" fill="#2c6e49"/></g><g><path d="M128 36c-16-8-26 4-23 20 3 17 13 24 23 21 10 3 20-4 23-21 3-16-7-28-23-20z" fill="#ff7a59"/><path d="M140 34c9 2 13 11 11 22-3 17-13 24-23 21 16-5 19-25 12-43z" fill="#e35a3a"/><path d="M128 38c0-9 4-14 10-17" stroke="#26120e" stroke-width="4" fill="none" stroke-linecap="round"/></g><g><path d="M164 34h16v44h-16z" fill="#8fd0c0"/><path d="M175 34h5v44h-5z" fill="#63ab9a"/><path d="M168 16h8l4 18h-16z" fill="#b9e5da"/><rect x="167" y="9" width="10" height="8" rx="2" fill="#26120e"/></g><rect y="78" width="190" height="6" rx="2" fill="#26120e"/></svg></div>
 <form id="form" autocomplete="off">
-<label class="n"><span id="nl">Mit vettél?</span><input id="name" placeholder="pl. tej, tojás, rizs" required maxlength="200" enterkeyhint="done"></label>
+<label class="n"><span>Mi van itthon?</span><input id="name" placeholder="pl. tej, tojás, rizs" required maxlength="200" enterkeyhint="done"></label>
 <label class="h">Hova tetted?<select id="place"></select></label>
 <label class="h">Lejárat (nem kötelező)<input id="exp" type="date"></label>
 <button id="add">Hozzáadás</button></form>
@@ -65,7 +64,7 @@ li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padd
 li button:not(.nm){font-size:14px;padding-inline:10px;flex:none}
 .low[aria-pressed=true]{background:var(--sun);color:#26120e;border-color:var(--sun)}
 .empty{color:var(--soft);padding:6px 0 4px;font-size:15px}
-#buy{max-width:640px}#buy li{padding:8px 0}
+#buy{max-width:640px}#bf{grid-template-columns:1fr auto;padding:10px 0 12px}#bn{width:100%}#buy li{padding:8px 0}
 .tick{width:44px;border:2px solid var(--red);background:var(--bg)}
 </style>
 <div id="login" class="wrap" hidden><form id="lf"><h2>Belépés</h2>
@@ -74,7 +73,8 @@ li button:not(.nm){font-size:14px;padding-inline:10px;flex:none}
 <button class="ok" id="l-go">Belépek</button><p id="l-err" role="alert"></p></form></div>
 <main class="wrap"><p id="msg" role="alert" hidden></p>
 <input id="q" type="search" placeholder="Keresés az otthoni ételek közt" aria-label="Keresés" hidden>
-<div id="home"></div><section id="buy" hidden></section>
+<div id="home"></div><section id="buy" hidden><h2>Bevásárlólista</h2>
+<form id="bf" autocomplete="off"><input id="bn" placeholder="pl. tej, kenyér, szivacs" aria-label="Mit kell venni?" required maxlength="200" enterkeyhint="done"><button class="ok">Felírom</button></form><div id="bl"></div></section>
 <style>#cook{display:grid;gap:26px;max-width:760px}#cook h2{margin-bottom:10px}
 .rc{background:var(--panel);border-radius:14px;padding:4px 14px 12px}.rc+.rc{margin-top:12px}
 .rh{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:start;background:none;border:0;padding:10px 0 6px;font-size:18px}.rh span:last-child{flex:none;font-size:15px}
@@ -132,14 +132,12 @@ function draw(){
  const soon=H.filter(i=>{const n=days(i.exp);return n!==null&&n<=NAP});
  if(ready)$('info').textContent=soon.length?'Edd meg előbb: '+soon.slice(0,3).map(i=>i.name).join(', ')+(soon.length>3?` és még ${soon.length-3}`:''):H.length?H.length+' féle étel van itthon':'Írd be az elsőt, amit itthon találsz';
  $('t-buy').textContent='Bevásárlás'+(B.length?` (${B.length})`:'');
- $('home').hidden=tab!=='home';$('buy').hidden=tab!=='buy';const rec=tab==='cook'||tab==='rec';$('cook').hidden=!rec;$('form').hidden=rec;$('rq').hidden=tab!=='rec'||RC.length<6;$('q').hidden=tab!=='home'||H.length<8;
+ $('home').hidden=tab!=='home';$('buy').hidden=tab!=='buy';const rec=tab==='cook'||tab==='rec';$('cook').hidden=!rec;$('form').hidden=tab!=='home';$('rq').hidden=tab!=='rec'||RC.length<6;$('q').hidden=tab!=='home'||H.length<8;
  for(const t of['home','buy','cook','rec'])$('t-'+t).setAttribute('aria-selected',tab===t);
- $('form').classList.toggle('buy',tab==='buy');document.querySelectorAll('.h').forEach(e=>e.hidden=tab==='buy');
- $('nl').textContent=tab==='buy'?'Mit kell venni?':'Mi van itthon?';
  const none=H.filter(i=>!HELYEK.includes(i.place)),s=$('q').hidden?'':q;
  $('home').innerHTML=[...(none.length?['']:[]),...HELYEK].map(h=>{const r=(h?H.filter(i=>i.place===h):none).filter(i=>low(i.name).includes(s));if(s&&!r.length)return'';
   return `<section><div class="head"><h2>${esc(h||'Hova tetted? Koppints a nevére')}</h2>${h?`<button class="plus" data-a="plus" data-id="${esc(h)}" aria-label="Új étel ide: ${esc(h)}">+</button>`:''}</div>${r.length?`<ul>${r.map(row).join('')}</ul>`:`<p class="empty">${ready?'Üres':'…'}</p>`}</section>`}).join('')||'<p class="empty">Nincs ilyen itthon.</p>';
- $('buy').innerHTML='<h2>Venni kell</h2>'+(B.length?`<ul>${B.map(i=>`<li><button class="tick" data-a="got" data-id="${esc(i.id)}" aria-label="Megvettem: ${esc(i.name)}"></button><button class="nm" data-a="edit" data-id="${esc(i.id)}">${esc(i.name)}<small>${i.state==='keves'?'kevés van belőle':i.place?esc(i.place):''}</small></button><button data-a="skip" data-id="${esc(i.id)}">Nem kell</button></li>`).join('')}</ul>`:'<p class="empty">Üres a lista. Ami elfogy vagy kevés, magától ide kerül.</p>');
+ $('bl').innerHTML=(B.length?`<ul>${B.map(i=>`<li><button class="tick" data-a="got" data-id="${esc(i.id)}" aria-label="Megvettem: ${esc(i.name)}"></button><button class="nm" data-a="edit" data-id="${esc(i.id)}">${esc(i.name)}<small>${i.state==='keves'?'kevés van belőle':i.place?esc(i.place):''}</small></button><button data-a="skip" data-id="${esc(i.id)}">Nem kell</button></li>`).join('')}</ul>`:'<p class="empty">Üres a lista. Írd be, mi kell. Ami elfogy vagy kevés, magától ide kerül.</p>');
  $('cook').innerHTML=tab==='cook'?fozz():tab==='rec'?mind():'';
  if(f.id)[...document.querySelectorAll('[data-a]')].find(e=>e.dataset.id===f.id&&e.dataset.a===f.a)?.focus();
 }
@@ -172,12 +170,13 @@ function save(list,text){
   chain=chain.then(async()=>{if(v){const{id:_,...d}=v;await col.doc(id).set(d)}else await col.doc(id).delete();msg('')}).catch(()=>{msg('Ezt nem sikerült elmenteni. Nézd meg az internetet, és próbáld újra.')}).then(async()=>{if(--pending===0)try{const s=await col.get();if(!pending&&!s.metadata?.fromCache)take(s)}catch{}})}
  draw();if(text){back=prev;$('tt').textContent=text;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}return true}
 $('undo').onclick=()=>{$('toast').hidden=true;save(back)};
-$('form').onsubmit=e=>{e.preventDefault();
- const names=$('name').value.split(',').map(s=>s.trim()).filter(Boolean),buy=tab==='buy',out=new Map();if(!names.length)return;
+function felvesz(be,buy){
+ const names=be.value.split(',').map(s=>s.trim()).filter(Boolean),out=new Map();if(!names.length)return;
  for(const n of names){const old=[...items.values()].find(i=>low(i.name)===low(n)&&(buy||i.state==='nincs'));
   const id=old?.id||crypto.randomUUID();
   out.set(id,buy?{...(old||{name:n,place:'',exp:'',state:'nincs'}),id,list:true}:{id,name:n,place:$('place').value,exp:$('exp').value,state:'van',list:false})}
- if(save([...out],names.length>1?names.length+' tétel felvéve':names[0]+' felvéve')){$('name').value=$('exp').value='';$('name').focus()}};
+ if(save([...out],names.length>1?names.length+' tétel felvéve':names[0]+' felvéve')){be.value='';if(!buy)$('exp').value='';be.focus()}}
+$('form').onsubmit=e=>{e.preventDefault();felvesz($('name'),false)};$('bf').onsubmit=e=>{e.preventDefault();felvesz($('bn'),true)};
 $('place').onchange=()=>ls.set('kamra-hely',$('place').value);
 $('q').oninput=draw;
 $('t-home').onclick=()=>{tab='home';draw()};$('t-buy').onclick=()=>{tab='buy';draw()};$('t-cook').onclick=()=>{tab='cook';draw()};$('t-rec').onclick=()=>{tab='rec';draw()};$('rq').oninput=draw;
