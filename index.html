@@ -144,7 +144,7 @@ function draw(){
 // Mit főzzek? A receptek a receptek.js fájlban vannak.
 const RC=window.RECEPTEK||[],nyit=new Set(),szavak=s=>low(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 // egyezik, ha a hozzávaló minden szava benne van a tétel nevében ("Sajt" = "Trappista sajt", de nem "Sajtos pogácsa")
-const talal=([nev,,mas=[]])=>{const m=[...items.values()].filter(i=>{const w=szavak(i.name);return[nev,...mas].some(n=>szavak(n).every(x=>w.includes(x)))}),jo=i=>i.state==='nincs'?3:(days(i.exp)??0)<0?2:i.state==='keves'?1:0;return m.sort((a,b)=>jo(a)-jo(b)||b.list-a.list)[0]};
+const talal=([nev,,mas=[],nem=[]])=>{const m=[...items.values()].filter(i=>{const w=szavak(i.name);return!nem.some(x=>w.includes(low(x)))&&[nev,...mas].some(n=>szavak(n).every(x=>w.includes(x)))}),jo=i=>i.state==='nincs'?3:(days(i.exp)??0)<0?2:i.state==='keves'?1:0;return m.sort((a,b)=>jo(a)-jo(b)||b.list-a.list)[0]};
 const van=h=>{const i=talal(h);return!!i&&i.state!=='nincs'},hiany=r=>r.kell.filter(h=>!van(h));
 const ido=p=>{p=Math.round(p);const o=Math.floor(p/60),m=p%60;return[o?o+' óra':'',m||!o?m+' perc':''].filter(Boolean).join(' ')},ossz=r=>r.foz+(r.elo||0)*60;
 function recept(r,n){const H=hiany(r),L=H.filter(h=>!talal(h)?.list),o=nyit.has(n);
