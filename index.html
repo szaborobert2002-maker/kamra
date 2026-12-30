@@ -109,15 +109,16 @@ dialog::backdrop{background:#0009}dialog form{display:grid;grid-template-columns
 // Kapcsolat a Supabase-adatbázissal (az "items" tábla).
 // A "note" oszlopban van a mennyiség szabad szövegként, pl. "2 tubus".
 // A "category" oszlopban a 'lista' azt jelenti, hogy a tétel a bevásárlólistán van.
-// Ha azt is megadtad, mennyi kell, akkor így néz ki: 'lista:500 g'.
+// Ha azt is megadtad, mennyi kell belőle, az is a "note"-ban van, pl. "10 dkg | kell: 500 g".
 {const K={kamra:'Konyha – szekrény',huto:'Nagyhűtő',fagyaszto:'Fagyasztó',teakonyha1:'Teakonyha 1. – szekrény',teakonyha2:'Teakonyha 2. – fiók',szoba207:'Szoba – 207'};
 const V=Object.fromEntries(Object.entries(K).map(([k,v])=>[v,k]));
+const olvas=x=>{const c=x.category||'',list=/^lista(:|$)/.test(c),[q,v]=(x.note||'').split(/(?:^| \| )kell: /),k=v||(c.startsWith('lista:')?c.slice(6):'');return list?{list,q,v:k}:{list,q:q||k,v:''}};
 window.sb=supabase.createClient(KAMRA.url,KAMRA.kulcs);
 const T=()=>sb.from('items'),ok=({data,error})=>{if(error)throw error;return data};
 const get=async()=>{const out=[];for(let a=0;;a+=1000){const d=ok(await T().select('id,name,location,status,expires_on,category,note').order('id').range(a,a+999));out.push(...d);if(d.length<1000)break}
- return{metadata:{},docs:out.map(x=>({id:x.id,data:()=>({name:x.name,place:K[x.location]||'',state:x.status==='elfogyott'?'nincs':x.status,exp:x.expires_on||'',list:/^lista(:|$)/.test(x.category||''),v:(x.category||'').startsWith('lista:')?x.category.slice(6):'',q:x.note||''})}))}};
+ return{metadata:{},docs:out.map(x=>({id:x.id,data:()=>({name:x.name,place:K[x.location]||'',state:x.status==='elfogyott'?'nincs':x.status,exp:x.expires_on||'',...olvas(x)})}))}};
 window.tarolo={get,doc:id=>({
- set:async v=>ok(await T().upsert({id,name:v.name,location:V[v.place]||'egyeb',status:v.state==='nincs'?'elfogyott':v.state,expires_on:v.exp||null,category:v.list?'lista'+(v.v?':'+v.v:''):null,note:v.q||null})),
+ set:async v=>ok(await T().upsert({id,name:v.name,location:V[v.place]||'egyeb',status:v.state==='nincs'?'elfogyott':v.state,expires_on:v.exp||null,category:v.list?'lista':null,note:[v.q,v.list&&v.v?'kell: '+v.v:''].filter(Boolean).join(' | ')||null})),
  delete:async()=>ok(await T().delete().eq('id',id))})}}
 </script>
 <script>{
